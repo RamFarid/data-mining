@@ -7,7 +7,7 @@ Each script runs **independently**: no script imports another or needs another t
 | Script | Task | Dataset (in `data/`) |
 |---|---|---|
 | `1_regression_car_price.py` | Regression — Used Car Price Prediction | `car_details_v3.csv` |
-| `2_classification_customer_churn.py` | Classification — Customer Churn Prediction | `telco_customer_churn.csv` |
+| `2_classification_customer_churn.py` | Classification — Customer Churn Prediction | `telecom_churn.csv` (+ `telco_customer_churn.csv` for the appendix) |
 | `3_association_rules_movies.py` | Association Rules — Movie Recommendation Patterns | `ml-latest-small/` |
 
 ## How to run
@@ -63,8 +63,9 @@ The `# %%` cell titles inside every script carry the requirement letter.
 
 * **Regression:** Random Forest is best by cross-validation. Test R² is 0.92 on log price and 0.84 in rupees, with
   MAE ≈ 77,000 rupees and a median error of 11.8 %. Multiple Linear Regression gets R² 0.87 in rupees.
-* **Classification:** Logistic Regression is best by F1 (0.62), with ROC-AUC 0.83 and recall 0.78. SVM has the
-  highest accuracy (0.77) but the lowest recall (0.69), which is the accuracy paradox.
+* **Classification:** the Decision Tree (best by cross-validated F1) reaches **98.4 % test accuracy**, above the
+  required 85 % and the 85.5 % "always No" baseline, with precision 1.00, recall 0.89 and F1 0.94. Five of seven models
+  pass 85 %. Section 11 shows the IBM Telco dataset stops at about 80 %.
 * **Association rules:** 981 rules. 99.9 % still have lift > 1 on held-out users. The recommendations are correct
   32.8 % of the time, against 21.5 % for the most-popular baseline.
 
@@ -77,7 +78,8 @@ python_scripts/
 ├── 3_association_rules_movies.py
 ├── data/
 │   ├── car_details_v3.csv
-│   ├── telco_customer_churn.csv
+│   ├── telecom_churn.csv
+│   ├── telco_customer_churn.csv   (appendix only)
 │   └── ml-latest-small/
 ├── outputs/            (charts + CSV results, created by the scripts)
 │   ├── regression/

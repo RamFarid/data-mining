@@ -6,7 +6,7 @@ charts are visible as soon as you open it. You only need to re-run if you change
 | # | Task | Notebook | Dataset |
 |---|---|---|---|
 | 1 | Regression — Used Car Price Prediction | `1_Regression_Car_Price.ipynb` | CarDekho "Car details v3" (8,128 cars) |
-| 2 | Classification — Customer Churn Prediction | `2_Classification_Customer_Churn.ipynb` | IBM Telco Customer Churn (7,043 customers) |
+| 2 | Classification — Customer Churn Prediction | `2_Classification_Customer_Churn.ipynb` | Telecom Churn — Orange / BigML (3,333 customers) |
 | 3 | Association Rules — Movie Recommendation Patterns | `3_Association_Rules_Movies.ipynb` | MovieLens Latest Small (100,836 ratings) |
 
 **Prefer plain Python scripts?** The same project as `.py` scripts (Spyder-style, like the labs) is in the standalone
@@ -42,11 +42,11 @@ paths, so start Jupyter from this `Project` folder.
 
 | Step | Regression | Classification | Association Rules |
 |---|---|---|---|
-| Remove duplicates | 1,202 duplicate listings | 22 duplicate customers | 5 movies stored under 2 IDs merged |
-| Missing values | median / most-frequent imputation (`SimpleImputer`) | blank `TotalCharges` → 0 (new customers) | none found (checked) |
+| Remove duplicates | 1,202 duplicate listings | ID column (`phone`) dropped, no duplicates found (checked) | 5 movies stored under 2 IDs merged |
+| Missing values | median / most-frequent imputation (`SimpleImputer`) | none found (checked) | none found (checked) |
 | Outliers | IQR: extreme `km_driven` removed, skewed price log-transformed | IQR + box plots: none found | IQR: 36 extreme "super-users" removed |
 | Encoding | One-hot (nominal), ordinal (`owner`) | One-hot (`ColumnTransformer`), `LabelEncoder` for target | transactions as list of lists (Lab 8) + one-hot basket matrix |
-| Feature selection | correlation + mutual information; `torque`, `name` dropped | chi-square test: `gender`, `PhoneService` dropped | min-support item pruning (Apriori property) |
+| Feature selection | correlation + mutual information; `torque`, `name` dropped | new `total_charge` built; redundant charges dropped (correlation 1.00); chi-square + ANOVA filter drops 6 features; wrapper (CV) check drops `state` | min-support item pruning (Apriori property) |
 | Feature scaling | `StandardScaler` (fit on train only) | `StandardScaler` (fit on train only) | not needed (explained) |
 | Imbalance | not applicable to regression (explained) | SMOTE on the training set only | not applicable (explained) |
 
@@ -58,9 +58,11 @@ in rupees, with MAE ≈ ₹77,000, and half of the cars are predicted within abo
 Regression gets the highest R² in rupees (0.87), because that score is dominated by a few luxury cars; the notebook
 explains this.
 
-**Classification.** Five models were compared: Logistic Regression, KNN, Decision Tree, Naïve Bayes and SVM.
-**Logistic Regression** has the best F1 (0.62) and ROC-AUC (0.83), and catches 78 % of the customers who churn. SVM
-has the highest accuracy but misses more churners, which is the accuracy paradox from the lecture.
+**Classification.** Seven models were compared: Logistic Regression, KNN, Decision Tree, Naïve Bayes, SVM, Random
+Forest and Gradient Boosting. The **Decision Tree** (chosen by cross-validated F1) reaches **98.4 % test accuracy**,
+well above the required 85 % and the 85.5 % "always No" baseline, with precision 1.00, recall 0.89 and F1 0.94.
+Five of the seven models pass 85 %. The notebook's appendix shows why the IBM Telco dataset was replaced: honest models
+on it stop at about 80 % accuracy.
 
 **Association rules.** Apriori (`apyori`, Lab 8) with min support 0.15, min confidence 0.6 and min lift 1.5 found
 981 rules. The strongest are about sequels (*Lord of the Rings*, *Star Wars*). On held-out users, 99.9 % of the
@@ -68,7 +70,8 @@ rules keep lift > 1. The rule-based recommendations are right 33 % of the time, 
 
 ## Data sources
 
-* Telco Customer Churn — IBM sample data, <https://github.com/IBM/telco-customer-churn-on-icp4d> (also on Kaggle as "Telco Customer Churn").
+* Telecom Churn — the Orange / BigML "churn" dataset (originally from the UCI / MLC++ repository), copy from <https://github.com/albayraktaroglu/Datasets>.
+* Telco Customer Churn — IBM sample data, <https://github.com/IBM/telco-customer-churn-on-icp4d>. Used only in the classification appendix.
 * Car details v3 — CarDekho vehicle dataset from Kaggle ("Vehicle dataset", file `Car details v3.csv`), copy from <https://github.com/chandanverma07/DataSets>.
 * MovieLens Latest Small — F. Maxwell Harper and Joseph A. Konstan, GroupLens Research, <https://grouplens.org/datasets/movielens/> (see `data/ml-latest-small/README.txt` for the usage licence).
 
@@ -81,7 +84,8 @@ Project/
 ├── 3_Association_Rules_Movies.ipynb
 ├── data/
 │   ├── car_details_v3.csv
-│   ├── telco_customer_churn.csv
+│   ├── telecom_churn.csv
+│   ├── telco_customer_churn.csv   (appendix only)
 │   └── ml-latest-small/   (ratings.csv, movies.csv, ...)
 ├── python_scripts/        (standalone scripts version, see its README)
 ├── requirements.txt

@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Editors / OS
+.vscode/
+.idea/
+.spyproject/
+Thumbs.db
+desktop.ini
